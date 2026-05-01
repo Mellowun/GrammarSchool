@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="80" fill="#0d0d12"/>
+  <defs>
+    <filter id="glow"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <!-- tiles -->
+  <rect x="60" y="190" width="120" height="56" rx="10" fill="#1a1a22" stroke="#f0a500" stroke-width="2"/>
+  <rect x="196" y="190" width="120" height="56" rx="10" fill="#1a1a22" stroke="#2a2a38" stroke-width="1.5"/>
+  <rect x="332" y="190" width="120" height="56" rx="10" fill="#1a1a22" stroke="#2a2a38" stroke-width="1.5"/>
+  <!-- answer bar -->
+  <rect x="60" y="280" width="392" height="56" rx="10" fill="#1a1a22" stroke="#f0a500" stroke-width="2" opacity="0.5"/>
+  <!-- text -->
+  <text x="120" y="226" font-family="serif" font-size="28" font-weight="700" text-anchor="middle" fill="#f0a500" filter="url(#glow)">語</text>
+  <text x="256" y="226" font-family="serif" font-size="28" font-weight="700" text-anchor="middle" fill="#5a5870">順</text>
+  <text x="392" y="226" font-family="serif" font-size="28" font-weight="700" text-anchor="middle" fill="#5a5870">道</text>
+  <!-- label -->
+  <text x="256" y="380" font-family="monospace" font-size="18" letter-spacing="8" text-anchor="middle" fill="#f0a500" opacity="0.7">DOJO</text>
+  <text x="256" y="140" font-family="serif" font-size="52" font-weight="900" text-anchor="middle" fill="#fff" opacity="0.08">語順道場</text>
+</svg>

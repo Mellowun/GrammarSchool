@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="語順道場">
+<meta name="theme-color" content="#0d0d12">
+<title>語順道場</title>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Share+Tech+Mono&family=Noto+Serif+JP:wght@400;600;700;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --bg:#0d0d12;
+  --surface:#141418;
+  --s2:#1a1a22;
+  --s3:#202028;
+  --border:#2a2a38;
+  --text:#d4d0c8;
+  --dim:#5a5870;
+  --muted:#2e2e3e;
+  --accent:#f0a500;
+  --accent-dim:rgba(240,165,0,0.12);
+  --success:#22c55e;
+  --error:#ef4444;
+  --r:8px;
+}
+html,body{height:100%;overflow:hidden;}
+body{background:var(--bg);color:var(--text);font-family:'Noto Serif JP',serif;height:100dvh;display:flex;flex-direction:column;}
+
+/* ── Noise texture overlay ── */
+body::before{content:'';position:fixed;inset:0;opacity:0.025;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");pointer-events:none;z-index:999;}
+
+/* ── SCREENS ── */
+.screen{display:none;flex-direction:column;height:100%;overflow:hidden;}
+.screen.active{display:flex;}
+
+/* ══════════════════════════════
+   HOME SCREEN
+══════════════════════════════ */
+#homeScreen{background:var(--bg);}
+.home-header{
+  padding:28px 20px 16px;
+  border-bottom:1px solid var(--border);
+  flex-shrink:0;
+}
+.home-logo{
+  font-family:'Share Tech Mono',monospace;
+  font-size:11px;letter-spacing:4px;
+  color:var(--dim);margin-bottom:6px;
+}
+.home-title{
+  font-size:26px;font-weight:900;
+  color:#fff;line-height:1.1;
+}
+.home-title span{color:var(--accent);}
+.home-sub{font-size:13px;color:var(--dim);margin-top:4px;font-family:'Share Tech Mono',monospace;letter-spacing:1px;}
+
+.scenario-list{flex:1;overflow-y:auto;padding:16px;}
+.scenario-list::-webkit-scrollbar{width:3px;}
+.scenario-list::-webkit-scrollbar-thumb{background:var(--muted);}
+
+.scenario-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-left:4px solid var(--card-color, var(--accent));
+  border-radius:var(--r);
+  padding:16px 18px;
+  margin-bottom:12px;
+  cursor:pointer;
+  display:flex;align-items:center;gap:14px;
+  transition:all 0.18s ease;
+  position:relative;overflow:hidden;
+}
+.scenario-card::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,255,255,0.02),transparent);
+  pointer-events:none;
+}
+.scenario-card:active{transform:scale(0.98);}
+.scenario-card:hover{background:var(--s2);border-color:var(--card-color,var(--accent));}
+
+.card-icon{font-size:28px;flex-shrink:0;line-height:1;}
+.card-content{flex:1;}
+.card-label{
+  font-family:'Share Tech Mono',monospace;
+  font-size:10px;letter-spacing:3px;
+  color:var(--card-color,var(--accent));
+  margin-bottom:3px;
+  opacity:0.8;
+}
+.card-name{font-size:17px;font-weight:700;color:#fff;margin-bottom:2px;}
+.card-sub{font-size:12px;color:var(--dim);}
+.card-count{
+  font-family:'Share Tech Mono',monospace;
+  font-size:11px;color:var(--dim);
+  text-align:right;
+  flex-shrink:0;
+}
+.card-score{
+  font-size:13px;font-weight:700;
+  color:var(--card-color,var(--accent));
+}
+
+/* ══════════════════════════════
+   DRILL SCREEN
+══════════════════════════════ */
+#drillScreen{background:var(--bg);}
+
+.drill-header{
+  padding:12px 16px;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:12px;
+  flex-shrink:0;
+  background:var(--surface);
+}
+.back-btn{
+  background:none;border:1px solid var(--border);
+  color:var(--dim);font-family:'Share Tech Mono',monospace;
+  font-size:11px;letter-spacing:1px;
+  padding:6px 12px;border-radius:4px;cursor:pointer;
+  transition:all 0.15s;flex-shrink:0;
+}
+.back-btn:hover{border-color:var(--dim);color:var(--text);}
+
+.drill-meta{flex:1;}
+.drill-scenario-name{
+  font-size:13px;font-weight:700;color:#fff;
+}
+.drill-progress-label{
+  font-family:'Share Tech Mono',monospace;
+  font-size:10px;letter-spacing:2px;color:var(--dim);
+  margin-top:1px;
+}
+
+.progress-bar-wrap{
+  width:80px;height:4px;
+  background:var(--muted);border-radius:2px;
+  flex-shrink:0;overflow:hidden;
+}
+.progress-bar-fill{
+  height:100%;border-radius:2px;
+  background:var(--accent);
+  transition:width 0.4s ease;
+}
+
+.score-badge{
+  font-family:'Share Tech Mono',monospace;
+  font-size:11px;
+  color:var(--accent);
+  padding:4px 10px;
+  border:1px solid var(--accent);
+  border-radius:4px;
+  flex-shrink:0;
+  min-width:56px;
+  text-align:center;
+}
+
+/* Main drill area */
+.drill-body{
+  flex:1;overflow-y:auto;overflow-x:hidden;
+  padding:16px;
+  display:flex;flex-direction:column;gap:14px;
+}
+.drill-body::-webkit-scrollbar{width:3px;}
+.drill-body::-webkit-scrollbar-thumb{background:var(--muted);}
+
+/* Prompt card */
+.prompt-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-top:3px solid var(--accent);
+  border-radius:var(--r);
+  padding:16px;
+}
+.prompt-situation{
+  font-family:'Share Tech Mono',monospace;
+  font-size:10px;letter-spacing:3px;
+  color:var(--accent);opacity:0.7;
+  margin-bottom:6px;
+}
+.prompt-en{
+  font-family:'Libre Baskerville',Georgia,serif;
+  font-size:16px;font-style:italic;
+  color:#fff;line-height:1.6;
+}
+.prompt-hint{
+  font-size:12px;color:var(--dim);
+  margin-top:8px;font-family:'Share Tech Mono',monospace;
+  letter-spacing:1px;
+}
+
+/* Answer zone */
+.answer-zone{
+  min-height:64px;
+  background:var(--s2);
+  border:2px dashed var(--border);
+  border-radius:var(--r);
+  padding:12px;
+  display:flex;flex-wrap:wrap;gap:8px;
+  align-items:center;
+  transition:border-color 0.2s;
+  position:relative;
+}
+.answer-zone.has-content{border-style:solid;border-color:var(--accent);border-width:1.5px;}
+.answer-zone-placeholder{
+  color:var(--dim);font-size:13px;
+  font-family:'Share Tech Mono',monospace;
+  letter-spacing:1px;
+  position:absolute;
+  pointer-events:none;
+}
+
+/* Word tiles */
+.tile{
+  background:var(--s3);
+  border:1.5px solid var(--border);
+  border-radius:6px;
+  padding:9px 14px;
+  font-size:15px;font-weight:600;
+  color:#fff;
+  cursor:pointer;
+  transition:all 0.15s ease;
+  user-select:none;
+  line-height:1.3;
+  white-space:nowrap;
+}
+.tile:hover{background:var(--s2);border-color:var(--accent);color:var(--accent);}
+.tile:active{transform:scale(0.95);}
+.tile.in-answer{
+  background:var(--accent-dim);
+  border-color:var(--accent);
+  color:var(--accent);
+}
+.tile.in-answer:hover{background:rgba(240,165,0,0.2);}
+.tile.correct-tile{background:rgba(34,197,94,0.12);border-color:var(--success);color:var(--success);}
+.tile.wrong-tile{background:rgba(239,68,68,0.12);border-color:var(--error);color:var(--error);}
+
+/* Bank zone */
+.bank-label{
+  font-family:'Share Tech Mono',monospace;
+  font-size:10px;letter-spacing:3px;
+  color:var(--dim);margin-bottom:8px;
+}
+.bank-zone{
+  display:flex;flex-wrap:wrap;gap:8px;
+  min-height:44px;
+}
+
+/* Feedback */
+.feedback-card{
+  border-radius:var(--r);
+  padding:14px 16px;
+  display:none;
+  animation:slideUp 0.25s ease;
+}
+@keyframes slideUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.feedback-card.correct{background:rgba(34,197,94,0.1);border:1px solid var(--success);}
+.feedback-card.wrong{background:rgba(239,68,68,0.1);border:1px solid var(--error);}
+.feedback-card.show{display:block;}
+
+.feedback-label{
+  font-family:'Share Tech Mono',monospace;
+  font-size:11px;letter-spacing:3px;
+  margin-bottom:8px;
+}
+.feedback-card.correct .feedback-label{color:var(--success);}
+.feedback-card.wrong .feedback-label{color:var(--error);}
+
+.feedback-answer{
+  font-size:18px;font-weight:700;
+  color:#fff;line-height:1.8;margin-bottom:6px;
+}
+.feedback-answer ruby rt{font-size:10px;color:var(--dim);font-weight:400;}
+.feedback-note{font-size:12px;color:var(--dim);line-height:1.7;}
+
+/* Bottom bar */
+.drill-footer{
+  padding:12px 16px;
+  border-top:1px solid var(--border);
+  display:flex;gap:10px;
+  flex-shrink:0;
+  background:var(--surface);
+}
+.action-btn{
+  flex:1;padding:14px;
+  border-radius:var(--r);
+  font-family:'Share Tech Mono',monospace;
+  font-size:12px;letter-spacing:3px;
+  cursor:pointer;border:none;
+  transition:all 0.18s;
+  font-weight:700;
+}
+.btn-check{background:var(--accent);color:#000;}
+.btn-check:hover{filter:brightness(1.1);}
+.btn-check:disabled{opacity:0.35;cursor:default;}
+.btn-clear{background:var(--s2);color:var(--dim);border:1px solid var(--border);}
+.btn-clear:hover{border-color:var(--dim);color:var(--text);}
+.btn-next{background:var(--accent);color:#000;}
+.btn-next:hover{filter:brightness(1.1);}
+.btn-next.hidden{display:none;}
+.btn-check.hidden{display:none;}
+
+/* ══════════════════════════════
+   RESULTS SCREEN
+══════════════════════════════ */
+#resultsScreen{
+  background:var(--bg);
+  align-items:center;justify-content:center;
+  text-align:center;padding:32px 24px;
+}
+.result-icon{font-size:64px;margin-bottom:16px;}
+.result-title{
+  font-size:28px;font-weight:900;color:#fff;margin-bottom:6px;
+}
+.result-score{
+  font-family:'Share Tech Mono',monospace;
+  font-size:36px;color:var(--accent);
+  margin:16px 0;
+  text-shadow:0 0 20px rgba(240,165,0,0.4);
+}
+.result-sub{font-size:14px;color:var(--dim);line-height:1.8;max-width:300px;margin:0 auto 28px;}
+.result-btns{display:flex;flex-direction:column;gap:10px;width:100%;max-width:280px;}
+.result-btn{
+  padding:14px 24px;
+  border-radius:var(--r);
+  font-family:'Share Tech Mono',monospace;
+  font-size:11px;letter-spacing:3px;
+  cursor:pointer;border:none;
+  transition:all 0.18s;font-weight:700;
+}
+.btn-retry{background:var(--accent);color:#000;}
+.btn-retry:hover{filter:brightness(1.1);}
+.btn-home{background:var(--s2);color:var(--dim);border:1px solid var(--border);}
+.btn-home:hover{border-color:var(--dim);color:var(--text);}
+
+/* Animations */
+@keyframes pop{0%{transform:scale(0.85)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+.pop{animation:pop 0.3s ease;}
+
+/* SCENARIO COLORS — applied via JS */
+</style>
+</head>
+<body>
+
+<!-- ══ HOME ══ -->
+<div class="screen active" id="homeScreen">
+  <div class="home-header">
+    <div class="home-logo">JLPT GRAMMAR DRILL</div>
+    <div class="home-title">語順<span>道場</span></div>
+    <div class="home-sub">Word Order Training · N4→N3</div>
+  </div>
+  <div class="scenario-list" id="scenarioList"></div>
+</div>
+
+<!-- ══ DRILL ══ -->
+<div class="screen" id="drillScreen">
+  <div class="drill-header">
+    <button class="back-btn" onclick="goHome()">← 戻る</button>
+    <div class="drill-meta">
+      <div class="drill-scenario-name" id="drillScenarioName"></div>
+      <div class="drill-progress-label" id="drillProgressLabel">Q 1 / 8</div>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+    </div>
+    <div class="score-badge" id="scoreBadge">0 / 0</div>
+  </div>
+
+  <div class="drill-body" id="drillBody">
+    <div class="prompt-card" id="promptCard">
+      <div class="prompt-situation" id="promptSituation"></div>
+      <div class="prompt-en" id="promptEn"></div>
+      <div class="prompt-hint">並び替えて日本語の文を作ってください。</div>
+    </div>
+
+    <div>
+      <div class="bank-label">WORD BANK — タップして選択</div>
+      <div class="bank-zone" id="bankZone"></div>
+    </div>
+
+    <div>
+      <div class="bank-label">YOUR ANSWER — タップして戻す</div>
+      <div class="answer-zone" id="answerZone">
+        <span class="answer-zone-placeholder" id="answerPlaceholder">ここに単語を並べてください…</span>
+      </div>
+    </div>
+
+    <div class="feedback-card" id="feedbackCard">
+      <div class="feedback-label" id="feedbackLabel"></div>
+      <div class="feedback-answer" id="feedbackAnswer"></div>
+      <div class="feedback-note" id="feedbackNote"></div>
+    </div>
+  </div>
+
+  <div class="drill-footer">
+    <button class="action-btn btn-clear" id="btnClear" onclick="clearAnswer()">クリア</button>
+    <button class="action-btn btn-check" id="btnCheck" onclick="checkAnswer()">答え合わせ</button>
+    <button class="action-btn btn-next hidden" id="btnNext" onclick="nextQuestion()">次へ →</button>
+  </div>
+</div>
+
+<!-- ══ RESULTS ══ -->
+<div class="screen" id="resultsScreen">
+  <div class="result-icon" id="resultIcon"></div>
+  <div class="result-title" id="resultTitle"></div>
+  <div class="result-score" id="resultScore"></div>
+  <div class="result-sub" id="resultSub"></div>
+  <div class="result-btns">
+    <button class="result-btn btn-retry" onclick="retryScenario()">↺ もう一度</button>
+    <button class="result-btn btn-home" onclick="goHome()">← シナリオ選択</button>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════════════
+
+const SCENARIOS = [
+  {
+    id: 'bar',
+    icon: '🍺',
+    name: 'バーで',
+    nameEn: 'At the Bar',
+    color: '#f59e0b',
+    situation: 'BAR · 居酒屋',
+    exercises: [
+      {
+        en: 'Excuse me, could I get one beer please?',
+        chunks: ['すみません', 'ビールを', '一杯', 'もらえますか？'],
+        answer: 'すみません、ビールを一杯もらえますか？',
+        answerFuri: '<ruby>すみません<rt></rt></ruby>、<ruby>ビール<rt>びーる</rt></ruby>を<ruby>一杯<rt>いっぱい</rt></ruby>もらえますか？',
+        note: '「もらえますか」is a polite request form: "Could I receive ~?" Works great at izakayas.'
+      },
+      {
+        en: 'What\'s in this cocktail?',
+        chunks: ['このカクテルには', '何が', '入っていますか？'],
+        answer: 'このカクテルには何が入っていますか？',
+        answerFuri: 'このカクテルには<ruby>何<rt>なに</rt></ruby>が<ruby>入<rt>はい</rt></ruby>っていますか？',
+        note: '「には」marks the topic with nuance of "in/regarding". 「入っている」= is contained in.'
+      },
+      {
+        en: 'I\'d like another drink — is that okay?',
+        chunks: ['もう一杯', '飲みたい', 'んですが', 'いいですか？'],
+        answer: 'もう一杯飲みたいんですが、いいですか？',
+        answerFuri: 'もう<ruby>一杯<rt>いっぱい</rt></ruby><ruby>飲<rt>の</rt></ruby>みたいんですが、いいですか？',
+        note: '「〜たいんですが」softens a request: "I\'d like to... but is that alright?" The んです adds context/nuance.'
+      },
+      {
+        en: 'Which drink is the most popular?',
+        chunks: ['一番', '人気の', 'ドリンクは', 'どれですか？'],
+        answer: '一番人気のドリンクはどれですか？',
+        answerFuri: '<ruby>一番<rt>いちばん</rt></ruby><ruby>人気<rt>にんき</rt></ruby>のドリンクはどれですか？',
+        note: '「一番〜の」= "most ~". 「どれ」asks which item from a group (vs どこ for place, だれ for person).'
+      },
+      {
+        en: 'Excuse me, could I have the bill please?',
+        chunks: ['すみません', 'お会計を', 'お願いします。'],
+        answer: 'すみません、お会計をお願いします。',
+        answerFuri: 'すみません、お<ruby>会計<rt>かいけい</rt></ruby>をお<ruby>願<rt>ねが</rt></ruby>いします。',
+        note: '「お会計」is the polite term for the bill/check. Direct and natural — no need to over-explain.'
+      },
+      {
+        en: 'I came with a friend — do you have seats available?',
+        chunks: ['友達と', '一緒に', '来たんですが', '席は', 'ありますか？'],
+        answer: '友達と一緒に来たんですが、席はありますか？',
+        answerFuri: '<ruby>友達<rt>ともだち</rt></ruby>と<ruby>一緒<rt>いっしょ</rt></ruby>に<ruby>来<rt>き</rt></ruby>たんですが、<ruby>席<rt>せき</rt></ruby>はありますか？',
+        note: '「〜たんですが」provides background context before making a request. Very natural Japanese.'
+      },
+      {
+        en: 'Could you bring me some water?',
+        chunks: ['お水を', '持ってきて', 'もらえますか？'],
+        answer: 'お水を持ってきてもらえますか？',
+        answerFuri: 'お<ruby>水<rt>みず</rt></ruby>を<ruby>持<rt>も</rt></ruby>ってきてもらえますか？',
+        note: '「〜てもらえますか」is a polite request: "Could you do ~ for me?" Very versatile at restaurants.'
+      },
+      {
+        en: 'Is this sake sweet, or is it dry?',
+        chunks: ['このお酒は', '甘いですか', 'それとも', '辛いですか？'],
+        answer: 'このお酒は甘いですか、それとも辛いですか？',
+        answerFuri: 'このお<ruby>酒<rt>さけ</rt></ruby>は<ruby>甘<rt>あま</rt></ruby>いですか、それとも<ruby>辛<rt>から</rt></ruby>いですか？',
+        note: '「それとも」= "or" when presenting two alternatives. Different from 「または」which is more formal/written.'
+      },
+    ]
+  },
+  {
+    id: 'work',
+    icon: '💼',
+    name: '職場で',
+    nameEn: 'At Work',
+    color: '#3b82f6',
+    situation: 'OFFICE · 職場',
+    exercises: [
+      {
+        en: 'I have to submit this report by tomorrow.',
+        chunks: ['この報告書は', '明日までに', '提出しなければ', 'なりません。'],
+        answer: 'この報告書は明日までに提出しなければなりません。',
+        answerFuri: 'この<ruby>報告書<rt>ほうこくしょ</rt></ruby>は<ruby>明日<rt>あした</rt></ruby>までに<ruby>提出<rt>ていしゅつ</rt></ruby>しなければなりません。',
+        note: '「〜なければなりません」= must do / have to do. Formal obligation structure. Common in professional settings.'
+      },
+      {
+        en: 'What time does the meeting start?',
+        chunks: ['会議は', '何時から', '始まりますか？'],
+        answer: '会議は何時から始まりますか？',
+        answerFuri: '<ruby>会議<rt>かいぎ</rt></ruby>は<ruby>何時<rt>なんじ</rt></ruby>から<ruby>始<rt>はじ</rt></ruby>まりますか？',
+        note: '「何時から」asks "from what time". 「から」marks the start point. 「まで」would mark the end.'
+      },
+      {
+        en: 'Could you let Tanaka-san know for me?',
+        chunks: ['田中さんに', '伝えて', 'おいて', 'もらえますか？'],
+        answer: '田中さんに伝えておいてもらえますか？',
+        answerFuri: '<ruby>田中<rt>たなか</rt></ruby>さんに<ruby>伝<rt>つた</rt></ruby>えておいてもらえますか？',
+        note: '「〜ておく」= do in advance/for future reference. 「伝えておく」= "go ahead and pass along". Key N4 grammar.'
+      },
+      {
+        en: 'When is the deadline for this project?',
+        chunks: ['このプロジェクトの', '締め切りは', 'いつですか？'],
+        answer: 'このプロジェクトの締め切りはいつですか？',
+        answerFuri: 'このプロジェクトの<ruby>締<rt>し</rt></ruby>め<ruby>切<rt>き</rt></ruby>りはいつですか？',
+        note: '「締め切り」= deadline/cutoff. 「いつ」asks "when" for an unspecified time, unlike 「何時」for clock time.'
+      },
+      {
+        en: 'Were you able to check the email I sent last week?',
+        chunks: ['先週', '送ったメールを', '確認して', 'いただけましたか？'],
+        answer: '先週送ったメールを確認していただけましたか？',
+        answerFuri: '<ruby>先週<rt>せんしゅう</rt></ruby><ruby>送<rt>おく</rt></ruby>ったメールを<ruby>確認<rt>かくにん</rt></ruby>していただけましたか？',
+        note: '「いただけましたか」is the humble past form of もらう — very polite way to ask if something was done.'
+      },
+      {
+        en: 'I think I\'ll be a little late — is that okay?',
+        chunks: ['少し', '遅れると', '思いますが', '大丈夫ですか？'],
+        answer: '少し遅れると思いますが、大丈夫ですか？',
+        answerFuri: '<ruby>少<rt>すこ</rt></ruby>し<ruby>遅<rt>おく</rt></ruby>れると<ruby>思<rt>おも</rt></ruby>いますが、<ruby>大丈夫<rt>だいじょうぶ</rt></ruby>ですか？',
+        note: '「〜と思います」= "I think that ~". Used to soften statements. 「が」here acts as "but/however".'
+      },
+      {
+        en: 'It takes time to analyze the data.',
+        chunks: ['データを', '分析するのに', '時間が', 'かかります。'],
+        answer: 'データを分析するのに時間がかかります。',
+        answerFuri: 'データを<ruby>分析<rt>ぶんせき</rt></ruby>するのに<ruby>時間<rt>じかん</rt></ruby>がかかります。',
+        note: '「〜するのに時間がかかる」= "it takes time to do ~". The のに here means "in order to / for the purpose of".'
+      },
+      {
+        en: 'Would it be alright to reschedule the meeting?',
+        chunks: ['会議の', '日程を', '変更しても', 'よろしいですか？'],
+        answer: '会議の日程を変更してもよろしいですか？',
+        answerFuri: '<ruby>会議<rt>かいぎ</rt></ruby>の<ruby>日程<rt>にってい</rt></ruby>を<ruby>変更<rt>へんこう</rt></ruby>してもよろしいですか？',
+        note: '「〜てもよろしいですか」is the polite form of 「〜てもいいですか」— essential for workplace requests to seniors.'
+      },
+    ]
+  },
+  {
+    id: 'friend',
+    icon: '👥',
+    name: '友達と',
+    nameEn: 'With a Friend',
+    color: '#22c55e',
+    situation: 'CASUAL · 友達',
+    exercises: [
+      {
+        en: 'Do you have any plans this weekend?',
+        chunks: ['週末', '何か', '予定ある？'],
+        answer: '週末、何か予定ある？',
+        answerFuri: '<ruby>週末<rt>しゅうまつ</rt></ruby>、<ruby>何<rt>なに</rt></ruby>か<ruby>予定<rt>よてい</rt></ruby>ある？',
+        note: 'Casual speech drops です/ます. 「何か」= "something/anything". This is very natural casual Japanese.'
+      },
+      {
+        en: 'The movie I saw yesterday was really interesting!',
+        chunks: ['昨日', '見た映画', 'すごく', '面白かったよ！'],
+        answer: '昨日見た映画、すごく面白かったよ！',
+        answerFuri: '<ruby>昨日<rt>きのう</rt></ruby><ruby>見<rt>み</rt></ruby>た<ruby>映画<rt>えいが</rt></ruby>、すごく<ruby>面白<rt>おもしろ</rt></ruby>かったよ！',
+        note: '「よ」adds assertion/sharing info. 「見た映画」= "movie (that I) saw" — the modifier clause comes before the noun.'
+      },
+      {
+        en: 'Wanna go get lunch together or something?',
+        chunks: ['一緒に', 'ランチでも', '食べに', '行かない？'],
+        answer: '一緒にランチでも食べに行かない？',
+        answerFuri: '<ruby>一緒<rt>いっしょ</rt></ruby>にランチでも<ruby>食<rt>た</rt></ruby>べに<ruby>行<rt>い</rt></ruby>かない？',
+        note: '「〜でも」= "~ or something" — casual suggestion softener. 「食べに行く」= go in order to eat (purpose).'
+      },
+      {
+        en: 'How\'ve you been lately? Doing well?',
+        chunks: ['最近', 'どうしてる？', '元気に', 'してる？'],
+        answer: '最近どうしてる？元気にしてる？',
+        answerFuri: '<ruby>最近<rt>さいきん</rt></ruby>どうしてる？<ruby>元気<rt>げんき</rt></ruby>にしてる？',
+        note: '「どうしてる？」= "How are things?" 「元気にしている」= "keeping well" — more active than just 「元気ですか」.'
+      },
+      {
+        en: 'Let\'s definitely hang out again sometime!',
+        chunks: ['また', '今度', '一緒に', '遊ぼうよ！'],
+        answer: 'また今度一緒に遊ぼうよ！',
+        answerFuri: 'また<ruby>今度<rt>こんど</rt></ruby><ruby>一緒<rt>いっしょ</rt></ruby>に<ruby>遊<rt>あそ</rt></ruby>ぼうよ！',
+        note: '「〜ようよ」is a casual volitional with 「よ」for emphasis. 「今度」= next time / someday.'
+      },
+      {
+        en: 'You\'ve been to that place before, right?',
+        chunks: ['あの店', '前に', '行ったこと', 'あるよね？'],
+        answer: 'あの店、前に行ったことあるよね？',
+        answerFuri: 'あの<ruby>店<rt>みせ</rt></ruby>、<ruby>前<rt>まえ</rt></ruby>に<ruby>行<rt>い</rt></ruby>ったことあるよね？',
+        note: '「〜たことがある」= have experienced doing ~. One of the most useful N4 grammar points. 「よね」seeks confirmation.'
+      },
+      {
+        en: 'I heard that restaurant is really good!',
+        chunks: ['あのレストラン', 'すごく', 'おいしいって', '聞いたよ！'],
+        answer: 'あのレストランすごくおいしいって聞いたよ！',
+        answerFuri: 'あのレストランすごく<ruby>おいしい<rt>おいしい</rt></ruby>って<ruby>聞<rt>き</rt></ruby>いたよ！',
+        note: '「〜って聞いた」= "I heard that ~". Casual quotation with って instead of と. Very common in conversation.'
+      },
+      {
+        en: 'Do you want to come too?',
+        chunks: ['あなたも', '一緒に', '来ない？'],
+        answer: 'あなたも一緒に来ない？',
+        answerFuri: 'あなたも<ruby>一緒<rt>いっしょ</rt></ruby>に<ruby>来<rt>こ</rt></ruby>ない？',
+        note: 'Negative question form 「〜ない？」is used for invitations in casual Japanese — similar to "won\'t you come?"'
+      },
+    ]
+  },
+  {
+    id: 'meet',
+    icon: '🤝',
+    name: '初対面',
+    nameEn: 'Meeting Someone',
+    color: '#a855f7',
+    situation: 'FORMAL · 初対面',
+    exercises: [
+      {
+        en: 'Nice to meet you. My name is Mellow.',
+        chunks: ['はじめまして', '私は', 'メロウと', '申します。'],
+        answer: 'はじめまして、私はメロウと申します。',
+        answerFuri: 'はじめまして、<ruby>私<rt>わたし</rt></ruby>はメロウと<ruby>申<rt>もう</rt></ruby>します。',
+        note: '「申す」is the humble form of 「言う」. 「〜と申します」= "I am called ~". Essential formal self-introduction.'
+      },
+      {
+        en: 'Where are you from?',
+        chunks: ['どちらから', 'いらっしゃいましたか？'],
+        answer: 'どちらからいらっしゃいましたか？',
+        answerFuri: 'どちらから<ruby>いらっしゃいましたか<rt>いらっしゃいましたか</rt></ruby>？',
+        note: '「いらっしゃる」is the honorific form of いる/来る/行く. 「どちら」is the polite form of どこ.'
+      },
+      {
+        en: 'What kind of work do you do?',
+        chunks: ['お仕事は', '何を', 'されているんですか？'],
+        answer: 'お仕事は何をされているんですか？',
+        answerFuri: 'お<ruby>仕事<rt>しごと</rt></ruby>は<ruby>何<rt>なに</rt></ruby>をされているんですか？',
+        note: '「される」is the honorific form of する. 「お仕事」uses the polite prefix お. The んです adds natural nuance.'
+      },
+      {
+        en: 'How long have you been in Japan?',
+        chunks: ['日本には', 'どれくらい', 'いらっしゃいますか？'],
+        answer: '日本にはどれくらいいらっしゃいますか？',
+        answerFuri: '<ruby>日本<rt>にほん</rt></ruby>にはどれくらい<ruby>いらっしゃいますか<rt>いらっしゃいますか</rt></ruby>？',
+        note: '「どれくらい」= "how long / how much". 「には」combines に (location in time/place) and は (topic marker).'
+      },
+      {
+        en: 'Let\'s meet again if we get the chance.',
+        chunks: ['また', '機会が', 'あれば', 'お会いしましょう。'],
+        answer: 'また機会があればお会いしましょう。',
+        answerFuri: 'また<ruby>機会<rt>きかい</rt></ruby>があれば<ruby>お会<rt>おあ</rt></ruby>いしましょう。',
+        note: '「〜あれば」= conditional "if there is ~". 「お会いする」is the humble form of 会う. Very gracious closing.'
+      },
+      {
+        en: 'Could I have your business card?',
+        chunks: ['名刺を', 'いただけますか？'],
+        answer: '名刺をいただけますか？',
+        answerFuri: '<ruby>名刺<rt>めいし</rt></ruby>をいただけますか？',
+        note: '「いただく」is the humble form of もらう. 「いただけますか」= "Could I receive ~?" — polite and natural.'
+      },
+      {
+        en: 'Likewise, it\'s a pleasure.',
+        chunks: ['こちらこそ', 'よろしく', 'お願いします。'],
+        answer: 'こちらこそよろしくお願いします。',
+        answerFuri: 'こちらこそよろしくお<ruby>願<rt>ねが</rt></ruby>いします。',
+        note: '「こちらこそ」= "it is I who should say so / likewise". Responds to someone\'s greeting, turning it back on them graciously.'
+      },
+      {
+        en: 'How are you finding life in Tokyo?',
+        chunks: ['東京での', '生活は', 'いかがですか？'],
+        answer: '東京での生活はいかがですか？',
+        answerFuri: '<ruby>東京<rt>とうきょう</rt></ruby>での<ruby>生活<rt>せいかつ</rt></ruby>はいかがですか？',
+        note: '「いかが」is the formal/polite version of 「どう」(how). 「〜での」= "in / at ~" (の connects the place to the noun).'
+      },
+    ]
+  },
+  {
+    id: 'office',
+    icon: '🏛️',
+    name: '区役所・銀行',
+    nameEn: 'Ward Office / Bank',
+    color: '#ef4444',
+    situation: 'OFFICIAL · 窓口',
+    exercises: [
+      {
+        en: 'I\'d like one copy of my residence certificate, please.',
+        chunks: ['住民票を', '一枚', 'お願いしたい', 'んですが。'],
+        answer: '住民票を一枚お願いしたいんですが。',
+        answerFuri: '<ruby>住民票<rt>じゅうみんひょう</rt></ruby>を<ruby>一枚<rt>いちまい</rt></ruby>お<ruby>願<rt>ねが</rt></ruby>いしたいんですが。',
+        note: '「〜たいんですが」is a soft, indirect request. Trailing with が leaves it open — polite and non-pushy. Essential for ward offices.'
+      },
+      {
+        en: 'Could you fill out this form, please?',
+        chunks: ['この書類に', '記入して', 'いただけますか？'],
+        answer: 'この書類に記入していただけますか？',
+        answerFuri: 'この<ruby>書類<rt>しょるい</rt></ruby>に<ruby>記入<rt>きにゅう</rt></ruby>していただけますか？',
+        note: '「いただけますか」is the polite humble form for requests. 記入 = fill in (written). Standard window-service phrase.'
+      },
+      {
+        en: 'Is a My Number card required?',
+        chunks: ['マイナンバーカードは', '必要ですか？'],
+        answer: 'マイナンバーカードは必要ですか？',
+        answerFuri: 'マイナンバーカードは<ruby>必要<rt>ひつよう</rt></ruby>ですか？',
+        note: 'Simple, direct question. 「必要」= necessary/required. You\'ll use this constantly at Setagaya Ward Office.'
+      },
+      {
+        en: 'How long will the procedure take?',
+        chunks: ['手続きには', 'どれくらい', '時間が', 'かかりますか？'],
+        answer: '手続きにはどれくらい時間がかかりますか？',
+        answerFuri: '<ruby>手続<rt>てつづ</rt></ruby>きにはどれくらい<ruby>時間<rt>じかん</rt></ruby>がかかりますか？',
+        note: '「時間がかかる」= it takes time. 「どれくらい」= about how much/long. The には specifies what you\'re asking about.'
+      },
+      {
+        en: 'I\'d like to open an account — what do I need?',
+        chunks: ['口座を', '開設したい', 'んですが', '何が必要ですか？'],
+        answer: '口座を開設したいんですが、何が必要ですか？',
+        answerFuri: '<ruby>口座<rt>こうざ</rt></ruby>を<ruby>開設<rt>かいせつ</rt></ruby>したいんですが、<ruby>何<rt>なに</rt></ruby>が<ruby>必要<rt>ひつよう</rt></ruby>ですか？',
+        note: '「〜たいんですが、〜？」= "I want to ~ but what/how ~?" A two-part structure: state intent, then ask. Very practical.'
+      },
+      {
+        en: 'I forgot to bring my seal/inkan.',
+        chunks: ['印鑑を', '持ってくるのを', '忘れて', 'しまいました。'],
+        answer: '印鑑を持ってくるのを忘れてしまいました。',
+        answerFuri: '<ruby>印鑑<rt>いんかん</rt></ruby>を<ruby>持<rt>も</rt></ruby>ってくるのを<ruby>忘<rt>わす</rt></ruby>れてしまいました。',
+        note: '「〜てしまいました」= did something (regrettably/completely). Expresses that something unfortunate happened. Key grammar!'
+      },
+      {
+        en: 'Where can I get this application form?',
+        chunks: ['この申請書は', 'どこで', '受け取れますか？'],
+        answer: 'この申請書はどこで受け取れますか？',
+        answerFuri: 'この<ruby>申請書<rt>しんせいしょ</rt></ruby>はどこで<ruby>受<rt>う</rt></ruby>け<ruby>取<rt>と</rt></ruby>れますか？',
+        note: '「受け取れる」is the potential form of 受け取る (to receive/collect). 「〜ことができますか」is also correct but longer.'
+      },
+      {
+        en: 'My Japanese isn\'t great — could you speak slowly?',
+        chunks: ['日本語が', 'あまり', 'わからないので', 'ゆっくり話して', 'いただけますか？'],
+        answer: '日本語があまりわからないので、ゆっくり話していただけますか？',
+        answerFuri: '<ruby>日本語<rt>にほんご</rt></ruby>があまりわからないので、ゆっくり<ruby>話<rt>はな</rt></ruby>していただけますか？',
+        note: '「〜ので」= "because ~" (explains reason). 「あまり〜ない」= "not very ~". Print this sentence — you\'ll need it!'
+      },
+    ]
+  }
+];
+
+// ══════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════
+let currentScenarioIdx = 0;
+let currentExerciseIdx = 0;
+let score = 0;
+let answered = false;
+let answerTiles = [];   // ordered tile objects in answer zone
+let bankTiles = [];     // remaining tile objects in bank
+
+// Saved scores
+function getScores() {
+  try { return JSON.parse(localStorage.getItem('goJun_scores') || '{}'); }
+  catch { return {}; }
+}
+function saveScore(id, s, total) {
+  const scores = getScores();
+  scores[id] = { s, total, pct: Math.round(s/total*100) };
+  localStorage.setItem('goJun_scores', JSON.stringify(scores));
+}
+
+// ══════════════════════════════════════════════════
+// HOME
+// ══════════════════════════════════════════════════
+function renderHome() {
+  const scores = getScores();
+  const list = document.getElementById('scenarioList');
+  list.innerHTML = '';
+  SCENARIOS.forEach((sc, i) => {
+    const saved = scores[sc.id];
+    const card = document.createElement('div');
+    card.className = 'scenario-card';
+    card.style.setProperty('--card-color', sc.color);
+    card.innerHTML = `
+      <div class="card-icon">${sc.icon}</div>
+      <div class="card-content">
+        <div class="card-label">${sc.situation}</div>
+        <div class="card-name">${sc.name}</div>
+        <div class="card-sub">${sc.nameEn} · ${sc.exercises.length} exercises</div>
+      </div>
+      <div class="card-count">
+        ${saved ? `<div class="card-score">${saved.pct}%</div><div>${saved.s}/${saved.total}</div>` : `<div>${sc.exercises.length}<br>問</div>`}
+      </div>`;
+    card.onclick = () => startScenario(i);
+    list.appendChild(card);
+  });
+}
+
+// ══════════════════════════════════════════════════
+// SCENARIO / DRILL
+// ══════════════════════════════════════════════════
+function startScenario(idx) {
+  currentScenarioIdx = idx;
+  currentExerciseIdx = 0;
+  score = 0;
+  const sc = SCENARIOS[idx];
+  document.getElementById('drillScenarioName').textContent = sc.name;
+  document.documentElement.style.setProperty('--accent', sc.color);
+  document.documentElement.style.setProperty('--accent-dim', hexToRgba(sc.color, 0.12));
+  showScreen('drillScreen');
+  loadExercise();
+}
+
+function hexToRgba(hex, a) {
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  return `rgba(${r},${g},${b},${a})`;
+}
+
+function loadExercise() {
+  answered = false;
+  answerTiles = [];
+  bankTiles = [];
+
+  const sc = SCENARIOS[currentScenarioIdx];
+  const ex = sc.exercises[currentExerciseIdx];
+  const total = sc.exercises.length;
+
+  // Header
+  document.getElementById('drillProgressLabel').textContent = `Q ${currentExerciseIdx+1} / ${total}`;
+  document.getElementById('scoreBadge').textContent = `${score} / ${currentExerciseIdx}`;
+  document.getElementById('progressFill').style.width = `${(currentExerciseIdx/total)*100}%`;
+
+  // Prompt
+  document.getElementById('promptSituation').textContent = sc.situation;
+  document.getElementById('promptEn').textContent = ex.en;
+
+  // Shuffle chunks
+  const shuffled = [...ex.chunks].sort(() => Math.random() - 0.5);
+
+  // Clear zones
+  document.getElementById('bankZone').innerHTML = '';
+  document.getElementById('answerZone').innerHTML = '<span class="answer-zone-placeholder" id="answerPlaceholder">ここに単語を並べてください…</span>';
+  document.getElementById('answerZone').classList.remove('has-content');
+
+  // Create bank tiles
+  shuffled.forEach((chunk, i) => {
+    const tile = createTile(chunk, i, 'bank');
+    document.getElementById('bankZone').appendChild(tile);
+    bankTiles.push({id: i, text: chunk, el: tile});
+  });
+
+  // Feedback
+  const fb = document.getElementById('feedbackCard');
+  fb.className = 'feedback-card';
+
+  // Buttons
+  document.getElementById('btnCheck').classList.remove('hidden');
+  document.getElementById('btnNext').classList.add('hidden');
+  document.getElementById('btnCheck').disabled = true;
+
+  // Scroll to top
+  document.getElementById('drillBody').scrollTo({top:0,behavior:'smooth'});
+}
+
+function createTile(text, id, zone) {
+  const tile = document.createElement('div');
+  tile.className = 'tile';
+  tile.dataset.id = id;
+  tile.dataset.text = text;
+  tile.dataset.zone = zone;
+  tile.innerHTML = text;
+  tile.onclick = () => handleTileClick(tile);
+  return tile;
+}
+
+function handleTileClick(tile) {
+  if (answered) return;
+  const zone = tile.dataset.zone;
+  if (zone === 'bank') {
+    // Move to answer
+    tile.dataset.zone = 'answer';
+    tile.classList.add('in-answer');
+    document.getElementById('bankZone').removeChild(tile);
+    document.getElementById('answerZone').appendChild(tile);
+    answerTiles.push(tile);
+  } else {
+    // Move back to bank
+    tile.dataset.zone = 'bank';
+    tile.classList.remove('in-answer');
+    document.getElementById('answerZone').removeChild(tile);
+    document.getElementById('bankZone').appendChild(tile);
+    answerTiles = answerTiles.filter(t => t !== tile);
+  }
+  updatePlaceholder();
+  document.getElementById('btnCheck').disabled = answerTiles.length === 0;
+}
+
+function updatePlaceholder() {
+  const ph = document.getElementById('answerPlaceholder');
+  const az = document.getElementById('answerZone');
+  if (answerTiles.length > 0) {
+    if (ph) ph.remove();
+    az.classList.add('has-content');
+  } else {
+    if (!ph) {
+      const newPh = document.createElement('span');
+      newPh.className = 'answer-zone-placeholder';
+      newPh.id = 'answerPlaceholder';
+      newPh.textContent = 'ここに単語を並べてください…';
+      az.appendChild(newPh);
+    }
+    az.classList.remove('has-content');
+  }
+}
+
+function clearAnswer() {
+  if (answered) return;
+  answerTiles.forEach(t => {
+    t.dataset.zone = 'bank';
+    t.classList.remove('in-answer');
+    document.getElementById('answerZone').removeChild(t);
+    document.getElementById('bankZone').appendChild(t);
+  });
+  answerTiles = [];
+  updatePlaceholder();
+  document.getElementById('btnCheck').disabled = true;
+}
+
+function checkAnswer() {
+  if (answerTiles.length === 0 || answered) return;
+  answered = true;
+
+  const sc = SCENARIOS[currentScenarioIdx];
+  const ex = sc.exercises[currentExerciseIdx];
+  const userAnswer = answerTiles.map(t => t.dataset.text).join('');
+  const correctAnswer = ex.chunks.join('');
+  const isCorrect = userAnswer === correctAnswer;
+
+  if (isCorrect) score++;
+
+  // Update score display
+  document.getElementById('scoreBadge').textContent = `${score} / ${currentExerciseIdx+1}`;
+
+  // Color tiles
+  answerTiles.forEach((t, i) => {
+    const expectedText = ex.chunks[i];
+    if (t.dataset.text === expectedText) {
+      t.classList.remove('in-answer');
+      t.classList.add('correct-tile');
+    } else {
+      t.classList.remove('in-answer');
+      t.classList.add('wrong-tile');
+    }
+  });
+
+  // Show feedback
+  const fb = document.getElementById('feedbackCard');
+  fb.className = 'feedback-card show ' + (isCorrect ? 'correct' : 'wrong');
+  document.getElementById('feedbackLabel').textContent = isCorrect ? '✓ 正解！CORRECT' : '✗ 不正解 — 正しい答え：';
+  document.getElementById('feedbackAnswer').innerHTML = ex.answerFuri;
+  document.getElementById('feedbackNote').textContent = ex.note;
+
+  // Scroll to feedback
+  setTimeout(() => {
+    fb.scrollIntoView({behavior:'smooth', block:'nearest'});
+  }, 100);
+
+  // Swap buttons
+  document.getElementById('btnCheck').classList.add('hidden');
+  document.getElementById('btnNext').classList.remove('hidden');
+
+  const total = sc.exercises.length;
+  if (currentExerciseIdx + 1 >= total) {
+    document.getElementById('btnNext').textContent = '結果を見る →';
+  } else {
+    document.getElementById('btnNext').textContent = '次へ →';
+  }
+}
+
+function nextQuestion() {
+  const sc = SCENARIOS[currentScenarioIdx];
+  currentExerciseIdx++;
+  if (currentExerciseIdx >= sc.exercises.length) {
+    showResults();
+  } else {
+    loadExercise();
+  }
+}
+
+// ══════════════════════════════════════════════════
+// RESULTS
+// ══════════════════════════════════════════════════
+function showResults() {
+  const sc = SCENARIOS[currentScenarioIdx];
+  const total = sc.exercises.length;
+  const pct = Math.round(score/total*100);
+  saveScore(sc.id, score, total);
+
+  document.documentElement.style.setProperty('--accent', sc.color);
+
+  let icon, title, sub;
+  if (pct >= 90) { icon='🏆'; title='素晴らしい！'; sub='Almost perfect! Your grammar order is sharp.'; }
+  else if (pct >= 70) { icon='⭐'; title='よくできました！'; sub='Great work! A few spots to review.'; }
+  else if (pct >= 50) { icon='📖'; title='もう少し！'; sub='Halfway there. Review the tricky patterns below.'; }
+  else { icon='💪'; title='練習あるのみ！'; sub='Keep drilling — repetition is the key to N3.'; }
+
+  document.getElementById('resultIcon').textContent = icon;
+  document.getElementById('resultTitle').textContent = title;
+  document.getElementById('resultScore').textContent = `${score} / ${total}`;
+  document.getElementById('resultSub').textContent = `${pct}% · ${sc.name} · ${sub}`;
+
+  showScreen('resultsScreen');
+}
+
+function retryScenario() {
+  startScenario(currentScenarioIdx);
+}
+
+// ══════════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (id === 'homeScreen') {
+    document.documentElement.style.setProperty('--accent', '#f0a500');
+    renderHome();
+  }
+}
+
+function goHome() {
+  showScreen('homeScreen');
+}
+
+// ══════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════
+renderHome();
+</script>
+</body>
+</html>
